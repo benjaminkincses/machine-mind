@@ -136,11 +136,11 @@ button.primary { background: var(--accent-dark); }
 
 .hint { color: var(--dim); font-size: 13px; }
 .field-label { display: block; margin: 12px 0 5px; font-size: 13px; }
-.key-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.key-row input { flex: 1 1 160px; }
 .key-message { font-size: 13px; min-height: 18px; }
 .key-message.ok { color: var(--accent); }
 .key-message.bad { color: var(--danger); }
+
+polli-connect { display: block; margin: 10px 0; }
 
 .side-panel { display: grid; gap: 16px; }
 .state-line code, .hint code { color: var(--accent); }
