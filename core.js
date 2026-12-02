@@ -13,7 +13,6 @@
 // validated here before anything changes. A bad patch changes nothing.
 
 var API_BASE = "https://gen.pollinations.ai";
-var STORAGE_KEY = "machine_mind_pollinations_key";
 var STATE_STORAGE_KEY = "machine_mind_state_v1";
 
 var HOME = "/home/operator";
@@ -562,8 +561,9 @@ function buildChatRequest(modelId, state, command, history) {
   };
 }
 
-// Local format check only. The live check happens in the page against
-// /account/balance. Keys are secret (sk_) or publishable (pk_).
+// Local format check only, kept for the tests. Sign-in is handled by the
+// <polli-connect> drop-in in the page, which hands the app a scoped key;
+// no key is ever typed into the page.
 function validateKey(key) {
   if (typeof key !== "string") return { ok: false, error: "Key must be text." };
   var trimmed = key.trim();
@@ -596,7 +596,7 @@ function demoRespond(state, input) {
       "  run <file>        run a script",
       "  unlock <dir> <passphrase>   unlock a locked directory",
       "  pwd  whoami  hostname  env  echo <text>  quests  clear",
-      "Anything else gets a demo shrug. Add a key for the full machine."
+      "Anything else gets a demo shrug. Sign in for the full machine."
     ].join("\n"));
   }
   if (name === "pwd") return out(state.cwd);
@@ -685,12 +685,11 @@ function demoRespond(state, input) {
     }
     return out("mindsh: running " + runPath + " ... done. (demo build, nothing else happened)");
   }
-  return out("mindsh: " + name + ": command not understood in demo mode. Type help. Add a key and the model plays the full machine.");
+  return out("mindsh: " + name + ": command not understood in demo mode. Type help. Sign in and the model plays the full machine.");
 }
 
 var api = {
   API_BASE: API_BASE,
-  STORAGE_KEY: STORAGE_KEY,
   STATE_STORAGE_KEY: STATE_STORAGE_KEY,
   HOME: HOME,
   HIDDEN_PATH: HIDDEN_PATH,
