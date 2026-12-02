@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Machine Mind - a model plays a machine</title>
-<meta name="description" content="A fake retro terminal where a Pollinations model plays the machine. It keeps a real filesystem and state, and there are quests inside. Bring your own Pollen.">
+<meta name="description" content="A fake retro terminal where a Pollinations model plays the machine. It keeps a real filesystem and state, and there are quests inside. Sign in with Pollinations and it runs on your own Pollen.">
 <link rel="stylesheet" href="styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -18,14 +19,14 @@
   </div>
   <div class="topbar-status">
     <span id="modeBadge" class="badge badge-demo">Demo mode - canned session</span>
-    <span id="keyStatus" class="key-status">No key set</span>
+    <span id="keyStatus" class="key-status">Not signed in</span>
   </div>
 </header>
 
 <main class="layout">
   <section class="terminal-panel" aria-label="Terminal">
     <div id="demoBanner" class="demo-banner">
-      Demo mode: no key set, so the machine runs a small canned session locally. Add a key and a real Pollinations model plays the full machine.
+      Demo mode: not signed in, so the machine runs a small canned session locally. Sign in on the right and a real Pollinations model plays the full machine.
     </div>
     <div id="screen" class="screen" aria-live="polite"></div>
     <form id="commandForm" class="command-form">
@@ -38,21 +39,17 @@
 
   <aside class="side-panel" aria-label="Machine and connection">
     <section class="panel">
-      <h2>1. Your Pollen key</h2>
+      <h2>1. Sign in with Pollinations</h2>
       <p class="hint">
-        Bring your own Pollen. Paste a Pollinations secret key (sk_...) below.
-        The key is stored only in this browser, in localStorage, and requests
-        go only to gen.pollinations.ai. No key? The terminal still runs in
-        demo mode with a clearly labelled canned session.
+        Sign in and the machine runs on your own Pollen. The sign-in gives
+        this page a scoped key (5 Pollen budget, 7 days, text models only)
+        that you can revoke any time from your Pollinations dashboard. No
+        key is ever typed into this page. Not signed in? The terminal still
+        runs in demo mode with a clearly labelled canned session.
       </p>
-      <label class="field-label" for="keyInput">Pollinations API key</label>
-      <div class="key-row">
-        <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk_...">
-        <button id="validateKeyBtn" type="button">Validate key</button>
-        <button id="clearKeyBtn" type="button" class="ghost">Clear</button>
-      </div>
+      <polli-connect id="polliConnect" budget="5" expiry="7" models="text" permissions="profile,usage"></polli-connect>
       <p id="keyMessage" class="key-message" role="status"></p>
-      <p class="hint">Get a key at enter.pollinations.ai. One command is one small chat call.</p>
+      <p class="hint">One command is one small chat call.</p>
 
       <label class="field-label" for="modelSelect">Model playing the machine</label>
       <select id="modelSelect"></select>
@@ -82,8 +79,8 @@
 
 <footer class="footer">
   <p>
-    Machine Mind runs fully in your browser. The model plays through
-    gen.pollinations.ai with your own key and your own Pollen.
+    Machine Mind runs fully in your browser. Sign in with Pollinations and
+    the model plays through gen.pollinations.ai with your own Pollen.
     Source and quest notes: see README.md in this project.
     <a href="https://pollinations.ai">Made with pollinations.ai</a>
   </p>
