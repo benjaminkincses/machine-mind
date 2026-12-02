@@ -8,7 +8,7 @@
 
   var els = {};
   ["modeBadge", "keyStatus", "demoBanner", "screen", "commandForm", "commandInput",
-   "promptText", "sendBtn", "keyInput", "validateKeyBtn", "clearKeyBtn", "keyMessage",
+   "promptText", "sendBtn", "polliConnect", "keyMessage",
    "modelSelect", "customModel", "stateCwd", "stateTick", "questList", "winBanner",
    "treeView", "resetBtn"].forEach(function (id) { els[id] = document.getElementById(id); });
 
@@ -40,16 +40,15 @@
     try { localStorage.setItem(Core.STATE_STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
   }
 
-  function getKey() {
-    try { return localStorage.getItem(Core.STORAGE_KEY) || ""; } catch (e) { return ""; }
-  }
+  // Sign-in comes from the <polli-connect> drop-in: it hands this page a
+  // scoped user key (connect.apiKey) after the visitor signs in with
+  // Pollinations. No key is ever typed into this page. Drop any key the
+  // old paste-a-key form left in localStorage.
+  try { localStorage.removeItem("machine_mind_pollinations_key"); } catch (e) { /* private mode */ }
 
-  function setKey(key) {
-    try {
-      if (key) localStorage.setItem(Core.STORAGE_KEY, key);
-      else localStorage.removeItem(Core.STORAGE_KEY);
-    } catch (e) { /* private mode */ }
-    renderKeyState();
+  function getKey() {
+    var el = els.polliConnect;
+    return (el && el.apiKey) ? el.apiKey : "";
   }
 
   function selectedModel() {
@@ -120,9 +119,8 @@
     var live = !!key;
     els.modeBadge.textContent = live ? "Live mode - a model plays the machine" : "Demo mode - canned session";
     els.modeBadge.className = "badge " + (live ? "badge-live" : "badge-demo");
-    els.keyStatus.textContent = live ? "Key set" : "No key set";
+    els.keyStatus.textContent = live ? "Signed in" : "Not signed in";
     els.demoBanner.hidden = live;
-    if (live && !els.keyInput.value) els.keyInput.value = key;
   }
 
   function setKeyMessage(text, ok) {
@@ -130,27 +128,20 @@
     els.keyMessage.className = "key-message " + (ok ? "ok" : "bad");
   }
 
-  async function validateKeyLive() {
-    var check = Core.validateKey(els.keyInput.value);
-    if (!check.ok) { setKeyMessage(check.error, false); return; }
-    setKeyMessage("Checking key...", true);
-    try {
-      var res = await fetch(Core.API_BASE + "/account/balance", {
-        headers: { Authorization: "Bearer " + check.key }
-      });
-      var data = await res.json().catch(function () { return null; });
-      if (!res.ok) {
-        var msg = (data && data.error && data.error.message) || ("HTTP " + res.status);
-        setKeyMessage("Key rejected: " + msg, false);
-        return;
-      }
-      setKey(check.key);
-      var balance = data && (data.balance !== undefined ? data.balance : (data.accountBalance && data.accountBalance.total));
-      setKeyMessage("Key works. Balance: " + (balance !== undefined && balance !== null ? balance + " Pollen." : "unknown."), true);
-      print("Key set. A model now plays the machine. Type help.", "sys");
-    } catch (e) {
-      setKeyMessage("Network error while checking the key.", false);
+  // The drop-in fires "change" on sign-in and on disconnect. The key
+  // lives in sessionStorage inside the drop-in, so a returning tab may
+  // already be signed in before this script runs; re-render on load too.
+  var wasLive = false;
+  function onConnectChange() {
+    var live = !!getKey();
+    renderKeyState();
+    if (live && !wasLive) {
+      setKeyMessage("Signed in. A model now plays the machine.", true);
+      print("Signed in. A model now plays the machine. Type help.", "sys");
+    } else if (!live && wasLive) {
+      setKeyMessage("Signed out. Demo mode.", true);
     }
+    wasLive = live;
   }
 
   function applyPatch(patch) {
@@ -268,12 +259,8 @@
     }
   });
 
-  els.validateKeyBtn.addEventListener("click", validateKeyLive);
-  els.clearKeyBtn.addEventListener("click", function () {
-    els.keyInput.value = "";
-    setKey("");
-    setKeyMessage("Key cleared. Demo mode.", true);
-  });
+  if (els.polliConnect) els.polliConnect.addEventListener("change", onConnectChange);
+  window.addEventListener("load", renderKeyState);
   els.resetBtn.addEventListener("click", reboot);
   els.screen.addEventListener("click", function () { els.commandInput.focus(); });
 
@@ -281,6 +268,6 @@
   renderState();
   print("MIND-7 (build 7.3.1) console ready.", "sys");
   print("A model plays this machine. The app keeps its state honest.\nType help to start. Three quests are hidden in here: type quests.", "sys");
-  if (!getKey()) print("Demo mode: canned session, no key, no cost. Paste a key on the right for the full machine.", "sys");
+  if (!getKey()) print("Demo mode: canned session, no sign-in, no cost. Sign in on the right for the full machine.", "sys");
   els.commandInput.focus();
 })();
