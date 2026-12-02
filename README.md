@@ -30,15 +30,19 @@ The state persists in localStorage between visits. `reset` or the reboot button 
 
 ## BYOP
 
-Bring your own Pollen. Paste a Pollinations key (`sk_...`) in the page:
+Bring your own Pollen. Sign in with Pollinations in the page, through the
+official `<polli-connect>` drop-in:
 
-- the key is stored only in your browser, in localStorage
-- requests go only to `gen.pollinations.ai`, `POST /v1/chat/completions` for the machine turns and `GET /account/balance` to validate the key
+- sign-in gives the page a scoped key (5 Pollen budget, 7 days, text models
+  only) that you can revoke any time from your Pollinations dashboard
+- no key is ever typed into the page, and the key lives in sessionStorage
+  only, until the tab closes
+- requests go only to `gen.pollinations.ai`, `POST /v1/chat/completions`
 - pick the model that plays the machine, or type a custom model id
 - default model is `z-ai/glm-5.3-flash`. Requests set `reasoning_effort: "low"` and a generous `max_tokens`, because reasoning models otherwise burn the token budget on hidden reasoning and error out
 - one command costs one small chat call
 
-No key? The app runs in demo mode: a clearly labelled canned mini-session played locally, with the same filesystem, the same validation rules and the same three quests. It is a taste, not the full machine. With a key the model improvises everything, including files it creates through patches and commands nobody scripted.
+Not signed in? The app runs in demo mode: a clearly labelled canned mini-session played locally, with the same filesystem, the same validation rules and the same three quests. It is a taste, not the full machine. Signed in, the model improvises everything, including files it creates through patches and commands nobody scripted.
 
 ## Run it
 
