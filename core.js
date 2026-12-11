@@ -25,7 +25,6 @@ var MODELS = [
   { id: "openai/gpt-5.4-nano", label: "GPT-5.4 Nano" },
   { id: "deepseek/deepseek-v4-flash", label: "DeepSeek V4 Flash" },
   { id: "moonshotai/kimi-k2.6", label: "Kimi K2.6" },
-  { id: "community/morriszdweck/glm-5.3-flash-free", label: "GLM 5.3 Flash Free (community)" },
   { id: "mistralai/mistral-large-3", label: "Mistral Large 3" }
 ];
 var DEFAULT_MODEL = "z-ai/glm-5.3-flash";
